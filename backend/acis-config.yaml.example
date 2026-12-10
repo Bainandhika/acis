@@ -1,0 +1,36 @@
+server:
+  port: "${PORT:8080}"
+  mode: "${SERVER_MODE:debug}" # debug | release
+  grpc_port: "${GRPC_PORT:9090}"
+  worker_observability_port: "${WORKER_OBS_PORT:9091}"
+
+database:
+  app_dsn: "${DATABASE_APP_DSN:}"
+  admin_dsn: "${DATABASE_ADMIN_DSN:}"
+
+supabase:
+  jwks_url: "${SUPABASE_JWKS_URL:}"
+
+log:
+  dir: "${LOG_DIR:./logs}"
+  level: "${LOG_LEVEL:info}" # debug | info | warn | error
+
+redis:
+  url: "${REDIS_URL:}"
+  host: "${REDIS_HOST:localhost}"
+  port: "${REDIS_PORT:6379}"
+  password: "${REDIS_PASSWORD:}"
+  db: ${REDIS_DB:0}
+
+kafka:
+  brokers: "${KAFKA_BROKERS:localhost:29092}"
+
+worker:
+  grpc_addr: "${WORKER_GRPC_ADDR:localhost:9090}"
+
+internal:
+  secret: "${INTERNAL_SECRET:acis-internal-dev-secret}"
+
+cors:
+  allowed_origins:
+    - "http://localhost:5173"
