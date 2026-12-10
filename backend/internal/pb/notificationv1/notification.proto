@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package notification.v1;
+
+option go_package = "github.com/Bainandhika/acis/backend/internal/pb/notificationv1;notificationv1";
+
+service NotificationService {
+  rpc ListNotifications(ListNotificationsRequest) returns (ListNotificationsResponse);
+  rpc MarkAllRead(MarkAllReadRequest) returns (MarkAllReadResponse);
+}
+
+message ListNotificationsRequest {
+  string family_id = 1;
+  int32 limit = 2;
+}
+
+message NotificationItem {
+  string id = 1;
+  string event_id = 2;
+  string family_id = 3;
+  string event_type = 4;
+  string title = 5;
+  string message = 6;
+  bool is_read = 7;
+  string created_at = 8;
+}
+
+message ListNotificationsResponse {
+  repeated NotificationItem items = 1;
+  int64 unread_count = 2;
+}
+
+message MarkAllReadRequest {
+  string family_id = 1;
+}
+
+message MarkAllReadResponse {
+  int64 marked_count = 1;
+}
