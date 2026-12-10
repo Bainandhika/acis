@@ -1,0 +1,116 @@
+{
+  "annotations": { "list": [] },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": true,
+  "panels": [
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps" } },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 0 },
+      "id": 1,
+      "targets": [
+        {
+          "expr": "sum(rate(acis_http_requests_total[1m])) by (route)",
+          "legendFormat": "{{route}}"
+        }
+      ],
+      "title": "HTTP Throughput (net/http ServeMux)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 0 },
+      "id": 2,
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(acis_http_request_duration_seconds_bucket[1m])) by (le, route))",
+          "legendFormat": "p95 {{route}}"
+        }
+      ],
+      "title": "HTTP Latency p95",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percentunit", "min": 0, "max": 1 } },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 0 },
+      "id": 3,
+      "targets": [
+        {
+          "expr": "sum(rate(acis_redis_cache_hits_total[5m])) / clamp_min(sum(rate(acis_redis_cache_hits_total[5m])) + sum(rate(acis_redis_cache_misses_total[5m])), 1)",
+          "legendFormat": "Hit Ratio"
+        }
+      ],
+      "title": "Redis Cache-Aside Hit Ratio",
+      "type": "gauge"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqps" } },
+      "gridPos": { "h": 8, "w": 8, "x": 0, "y": 8 },
+      "id": 4,
+      "targets": [
+        {
+          "expr": "sum(rate(acis_grpc_requests_total[1m])) by (role, code)",
+          "legendFormat": "{{role}} ({{code}})"
+        }
+      ],
+      "title": "gRPC NotificationService Throughput",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "short" } },
+      "gridPos": { "h": 8, "w": 8, "x": 8, "y": 8 },
+      "id": 5,
+      "targets": [
+        {
+          "expr": "acis_db_pool_in_use_connections",
+          "legendFormat": "in_use {{pool}}"
+        },
+        {
+          "expr": "acis_db_pool_idle_connections",
+          "legendFormat": "idle {{pool}}"
+        }
+      ],
+      "title": "PostgreSQL Dual-Pool Connections (RLS vs Admin)",
+      "type": "timeseries"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "Prometheus" },
+      "fieldConfig": { "defaults": { "unit": "ops" } },
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 8 },
+      "id": 6,
+      "targets": [
+        {
+          "expr": "sum(rate(acis_outbox_published_total[1m]))",
+          "legendFormat": "Outbox -> Kafka"
+        },
+        {
+          "expr": "sum(rate(acis_kafka_consumed_total[1m])) by (status)",
+          "legendFormat": "Kafka Consumed ({{status}})"
+        },
+        {
+          "expr": "sum(rate(acis_kafka_dlq_total[1m]))",
+          "legendFormat": "DLQ Routed"
+        }
+      ],
+      "title": "Outbox -> Apache Kafka -> Worker Pipeline",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "5s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["acis", "golang", "kafka", "grpc", "redis"],
+  "templating": { "list": [] },
+  "time": { "from": "now-15m", "to": "now" },
+  "title": "ACIS Distributed Systems Overview",
+  "uid": "acis-overview",
+  "version": 1
+}
