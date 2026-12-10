@@ -1,0 +1,67 @@
+name: ACIS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-go:
+    name: Go Vet, Race Tests & Benchmarks
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.x"
+          cache-dependency-path: backend/go.sum
+
+      - name: Go Vet
+        run: go vet ./...
+
+      - name: Go Test (Race Detector + Coverage)
+        run: go test -race -cover ./...
+
+      - name: Go Native Benchmarks
+        run: go test -bench=. -benchmem -run=^$ ./internal/shared/money ./internal/shared/cache ./internal/infrastructure/middleware
+
+  frontend-vue:
+    name: Frontend Unit Test & Production Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Run Frontend Tests
+        run: node --test src/lib/supabase.test.js
+
+      - name: Build Production Bundle
+        run: npm run build
+
+  docker-build:
+    name: Container Multi-Stage Build Verification
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Backend Multi-Binary Image
+        run: docker build -f backend/Dockerfile -t acis-backend:ci .
+
+      - name: Build Frontend Nginx Image
+        run: docker build -f frontend/Dockerfile -t acis-frontend:ci .
